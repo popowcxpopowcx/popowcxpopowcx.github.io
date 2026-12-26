@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>小游戏合集 · popowcx</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:#10131a;color:#e8ebf2;min-height:100vh;
+    padding:16px 14px calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:520px;margin:0 auto}
+  h1{font-size:26px;margin:8px 0 4px;text-align:center}
+  .sub{text-align:center;color:#8b93a7;font-size:13px;margin:0 0 20px}
+  .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{
+    background:#1a1f2b;border:1px solid #2a3145;border-radius:16px;
+    padding:20px 12px 16px;text-align:center;cursor:pointer;color:#e8ebf2;
+    font-family:inherit;width:100%;
+  }
+  .card:active{background:#232a3d}
+  .card .icon{font-size:38px;line-height:1.2;display:block}
+  .card .name{font-size:17px;font-weight:700;display:block;margin-top:6px}
+  .card .desc{font-size:12px;color:#8b93a7;display:block;margin-top:4px;line-height:1.5}
+  .game{display:none}
+  .game.active{display:block}
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .back{
+    background:#232a3d;color:#e8ebf2;border:1px solid #333d59;border-radius:999px;
+    padding:9px 16px;font-size:15px;cursor:pointer;font-family:inherit;flex:none;
+  }
+  .back:active{background:#2c3650}
+  .topbar h2{font-size:20px;margin:0}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .stat{
+    background:#1a1f2b;border:1px solid #2a3145;border-radius:12px;
+    padding:8px 12px;font-size:14px;flex:1;text-align:center;min-width:76px;
+  }
+  .stat b{display:block;font-size:18px;margin-top:2px}
+  .stat span{color:#8b93a7;font-size:12px}
+  .btn{
+    background:#3b6fe0;color:#fff;border:none;border-radius:12px;
+    padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;
+  }
+  .btn:active{background:#2f5cc0}
+  .btn.gray{background:#232a3d;border:1px solid #333d59;color:#e8ebf2}
+  .btn.gray:active{background:#2c3650}
+  .btn.on{background:#e08a3b}
+  .btn:disabled{opacity:.45}
+  .msg{min-height:24px;text-align:center;font-size:16px;font-weight:600;margin:12px 0 4px}
+  .msg.win{color:#4ade80}
+  .msg.lose{color:#f87171}
+  .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .hint{text-align:center;color:#8b93a7;font-size:13px;line-height:1.7;margin-top:14px}
+
+  /* 2048 */
+  #board2048{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+    background:#1a1f2b;border:1px solid #2a3145;border-radius:16px;padding:10px;
+    touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .tile{
+    aspect-ratio:1;border-radius:10px;background:#232a3d;
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(18px,7vw,30px);font-weight:800;color:#e8ebf2;
+  }
+  .tile.v2{background:#2e3a55}.tile.v4{background:#33507a}
+  .tile.v8{background:#b96a2e}.tile.v16{background:#c2542a}
+  .tile.v32{background:#c23b3b}.tile.v64{background:#a82e52}
+  .tile.v128{background:#8a6d1f;font-size:clamp(16px,6vw,26px)}
+  .tile.v256{background:#7a5c14;font-size:clamp(16px,6vw,26px)}
+  .tile.v512{background:#5c7a14;font-size:clamp(16px,6vw,26px)}
+  .tile.v1024{background:#1f7a5c;font-size:clamp(14px,5.4vw,22px)}
+  .tile.v2048{background:#b8860b;font-size:clamp(14px,5.4vw,22px)}
+  .tile.big{background:#6d28d9;font-size:clamp(14px,5.4vw,22px)}
+  .pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin-top:14px}
+  .pad button{
+    height:56px;font-size:22px;border-radius:14px;border:1px solid #333d59;
+    background:#232a3d;color:#e8ebf2;cursor:pointer;font-family:inherit;
+  }
+  .pad button:active{background:#2f5cc0}
+  .pad .empty{visibility:hidden}
+
+  /* 扫雷 */
+  #mineBoard{
+    display:grid;grid-template-columns:repeat(9,1fr);gap:3px;
+    background:#1a1f2b;border:1px solid #2a3145;border-radius:14px;padding:8px;
+    user-select:none;-webkit-user-select:none;
+  }
+  .cell{
+    aspect-ratio:1;border:none;border-radius:6px;background:#2c3650;color:#e8ebf2;
+    font-size:clamp(13px,4.6vw,18px);font-weight:700;cursor:pointer;padding:0;
+    display:flex;align-items:center;justify-content:center;font-family:inherit;
+  }
+  .cell.open{background:#171c28;cursor:default}
+  .cell.mine{background:#c23b3b}
+  .cell.n1{color:#60a5fa}.cell.n2{color:#4ade80}.cell.n3{color:#f87171}
+  .cell.n4{color:#a78bfa}.cell.n5{color:#fb923c}.cell.n6{color:#2dd4bf}
+  .cell.n7{color:#f472b6}.cell.n8{color:#e8ebf2}
+
+  /* 五子棋 */
+  #gomokuBoard{
+    display:grid;grid-template-columns:repeat(13,1fr);gap:0;
+    background:#c9a35f;border-radius:12px;padding:10px;
+    user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  }
+  .gcell{
+    aspect-ratio:1;border:none;padding:0;cursor:pointer;position:relative;
+    background:
+      linear-gradient(#8a6d35,#8a6d35) center/100% 1px no-repeat,
+      linear-gradient(#8a6d35,#8a6d35) center/1px 100% no-repeat;
+    font-family:inherit;
+  }
+  .gcell .stone{
+    position:absolute;inset:7%;border-radius:50%;pointer-events:none;
+  }
+  .gcell .stone.black{background:radial-gradient(circle at 35% 32%,#5a5a5a,#0a0a0a 65%);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+  .gcell .stone.white{background:radial-gradient(circle at 35% 32%,#ffffff,#c9c9c9 70%);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .gcell.last .stone{outline:2px solid #e03b3b;outline-offset:1px}
+
+  /* 猜数字 */
+  .guessRow{display:flex;gap:10px}
+  #guessInput{
+    flex:1;min-width:0;background:#1a1f2b;border:1px solid #333d59;border-radius:12px;
+    color:#e8ebf2;font-size:22px;letter-spacing:8px;text-align:center;padding:12px 6px;
+    font-family:inherit;outline:none;
+  }
+  #guessInput:focus{border-color:#3b6fe0}
+  #guessHistory{list-style:none;margin:14px 0 0;padding:0}
+  #guessHistory li{
+    display:flex;justify-content:space-between;align-items:center;
+    background:#1a1f2b;border:1px solid #2a3145;border-radius:10px;
+    padding:10px 14px;margin-bottom:8px;font-size:16px;
+  }
+  #guessHistory .g{letter-spacing:4px;font-weight:700}
+  #guessHistory .r{color:#f5c542;font-weight:700}
+  #guessHistory .idx{color:#8b93a7;font-size:13px}
+
+  /* 反应速度 */
+  #reactArea{
+    border-radius:18px;min-height:300px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:24px;
+    cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+    background:#232a3d;border:1px solid #333d59;transition:background .08s;
+  }
+  #reactArea.waiting{background:#8a2e2e;border-color:#a83b3b}
+  #reactArea.ready{background:#1f8a4c;border-color:#27a85c}
+  #reactArea .big{font-size:30px;font-weight:800;line-height:1.35}
+  #reactArea .small{font-size:15px;color:rgba(255,255,255,.82);margin-top:10px;line-height:1.6}
+
+  /* 记忆翻牌 */
+  #memBoard{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .mcard{
+    aspect-ratio:3/4;border:none;border-radius:12px;cursor:pointer;padding:0;
+    background:linear-gradient(145deg,#2f5cc0,#6d28d9);
+    font-size:clamp(26px,9vw,40px);display:flex;align-items:center;justify-content:center;
+    color:transparent;font-family:inherit;user-select:none;-webkit-user-select:none;
+  }
+  .mcard.flip{background:#232a3d;color:#e8ebf2;border:1px solid #333d59}
+  .mcard.done{background:#17301f;color:#e8ebf2;border:1px solid #1f8a4c;cursor:default}
+  footer{text-align:center;color:#5b6378;font-size:12px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 主菜单 -->
+  <section id="menu">
+    <h1>🎮 小游戏合集</h1>
+    <p class="sub">等单、排队、等人，随手来一局</p>
+    <div class="menu">
+      <button class="card" data-open="g2048"><span class="icon">🔢</span><span class="name">2048</span><span class="desc">滑动合并，冲到 2048</span></button>
+      <button class="card" data-open="gmine"><span class="icon">💣</span><span class="name">扫雷</span><span class="desc">9×9 · 10 颗雷，首点必安全</span></button>
+      <button class="card" data-open="ggomoku"><span class="icon">⚫</span><span class="name">五子棋</span><span class="desc">人机对战，你执黑先行</span></button>
+      <button class="card" data-open="gguess"><span class="icon">🎯</span><span class="name">猜数字</span><span class="desc">1A2B，猜出 4 位数</span></button>
+      <button class="card" data-open="greact"><span class="icon">⚡</span><span class="name">反应速度</span><span class="desc">变绿就点，看你多快</span></button>
+      <button class="card" data-open="gmem"><span class="icon">🃏</span><span class="name">记忆翻牌</span><span class="desc">8 对图案，翻出配对</span></button>
+    </div>
+    <footer>popowcx.ccwu.cc · 纯本地运行，不联网不收集数据</footer>
+  </section>
+
+  <!-- 2048 -->
+  <section class="game" id="g2048">
+    <div class="topbar"><button class="back" data-back>← 返回</button><h2>🔢 2048</h2></div>
+    <div class="bar">
+      <div class="stat"><span>分数</span><b id="score2048">0</b></div>
+      <div class="stat"><span>最高分</span><b id="best2048">0</b></div>
+    </div>
+    <div id="board2048"></div>
+    <div class="msg" id="msg2048"></div>
+    <div class="pad">
+      <span class="empty"></span><button data-dir="up" aria-label="上">↑</button><span class="empty"></span>
+      <button data-dir="left" aria-label="左">←</button><button data-dir="down" aria-label="下">↓</button><button data-dir="right" aria-label="右">→</button>
+    </div>
+    <div class="row"><button class="btn" id="restart2048">重新开始</button></div>
+    <p class="hint">在棋盘上滑动，或点方向按钮，电脑可用方向键。<br>相同数字撞一起会合并，凑出 2048 就赢了。</p>
+  </section>
+
+  <!-- 扫雷 -->
+  <section class="game" id="gmine">
+    <div class="topbar"><button class="back" data-back>← 返回</button><h2>💣 扫雷</h2></div>
+    <div class="bar">
+      <div class="stat"><span>剩余雷数</span><b id="mineLeft">10</b></div>
+      <div class="stat"><span>用时（秒）</span><b id="mineTime">0</b></div>
+    </div>
+    <div id="mineBoard"></div>
+    <div class="msg" id="msgMine"></div>
+    <div class="row">
+      <button class="btn gray" id="flagModeBtn">🚩 插旗模式：关</button>
+      <button class="btn" id="restartMine">重新开始</button>
+    </div>
+    <p class="hint">点开格子，数字表示周围 8 格里有几颗雷。<br>怀疑有雷就开插旗模式再点它插旗。第一下点哪都不会炸。</p>
+  </section>
+
+  <!-- 五子棋 -->
+  <section class="game" id="ggomoku">
+    <div class="topbar"><button class="back" data-back>← 返回</button><h2>⚫ 五子棋</h2></div>
+    <div class="bar">
+      <div class="stat"><span>你</span><b>⚫ 黑棋</b></div>
+      <div class="stat"><span>电脑</span><b>⚪ 白棋</b></div>
+      <div class="stat"><span>步数</span><b id="gomokuSteps">0</b></div>
+    </div>
+    <div id="gomokuBoard"></div>
+    <div class="msg" id="msgGomoku"></div>
+    <div class="row">
+      <button class="btn gray" id="undoGomoku">悔棋</button>
+      <button class="btn" id="restartGomoku">重新开始</button>
+    </div>
+    <p class="hint">你先下，横竖斜任意方向先连成五子者胜。<br>红圈标的是最后一手。悔棋一次退你和电脑各一步。</p>
+  </section>
+
+  <!-- 猜数字 -->
+  <section class="game" id="gguess">
+    <div class="topbar"><button class="back" data-back>← 返回</button><h2>🎯 猜数字 1A2B</h2></div>
+    <div class="bar">
+      <div class="stat"><span>已猜次数</span><b id="guessCount">0</b></div>
+      <div class="stat"><span>规则</span><b>A 对位 · B 错位</b></div>
+    </div>
+    <div class="guessRow">
+      <input id="guessInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="输入4位数字" autocomplete="off">
+      <button class="btn" id="guessBtn">猜！</button>
+    </div>
+    <div class="msg" id="msgGuess"></div>
+    <ul id="guessHistory"></ul>
+    <div class="row">
+      <button class="btn gray" id="giveupGuess">放弃看答案</button>
+      <button class="btn" id="restartGuess">重新开始</button>
+    </div>
+    <p class="hint">答案是 4 个不重复的数字（首位可以是 0）。<br>A = 数字和位置都对，B = 数字对但位置不对。猜出 4A0B 就赢了。</p>
+  </section>
+
+  <!-- 反应速度 -->
+  <section class="game" id="greact">
+    <div class="topbar"><button class="back" data-back>← 返回</button><h2>⚡ 反应速度</h2></div>
+    <div class="bar">
+      <div class="stat"><span>上次成绩</span><b id="reactLast">—</b></div>
+      <div class="stat"><span>最佳成绩</span><b id="reactBest">—</b></div>
+    </div>
+    <div id="reactArea">
+      <div class="big" id="reactBig">点这里开始</div>
+      <div class="small" id="reactSmall">点完等它变绿，变绿瞬间立刻再点<br>提前点算犯规</div>
+    </div>
+    <p class="hint">普通人 250 毫秒左右，低于 200 就很厉害了。</p>
+  </section>
+
+  <!-- 记忆翻牌 -->
+  <section class="game" id="gmem">
+    <div class="topbar"><button class="back" data-back>← 返回</button><h2>🃏 记忆翻牌</h2></div>
+    <div class="bar">
+      <div class="stat"><span>步数</span><b id="memSteps">0</b></div>
+      <div class="stat"><span>已配对</span><b id="memPairs">0 / 8</b></div>
+      <div class="stat"><span>用时（秒）</span><b id="memTime">0</b></div>
+    </div>
+    <div id="memBoard"></div>
+    <div class="msg" id="msgMem"></div>
+    <div class="row"><button class="btn" id="restartMem">重新开始</button></div>
+    <p class="hint">翻开两张，图案一样就配对成功，不一样会盖回去。<br>记住位置，步数越少越厉害。</p>
+  </section>
+
+</div>
+<script>
+"use strict";
+function $(id){return document.getElementById(id);}
+
+/* ---------- 菜单导航 ---------- */
+var currentGame=null;
+function openGame(id){
+  $("menu").style.display="none";
+  var games=document.querySelectorAll(".game");
+  for(var i=0;i<games.length;i++) games[i].classList.remove("active");
+  $(id).classList.add("active");
+  currentGame=id;
+  window.scrollTo(0,0);
+}
+function backToMenu(){
+  var games=document.querySelectorAll(".game");
+  for(var i=0;i<games.length;i++) games[i].classList.remove("active");
+  $("menu").style.display="block";
+  currentGame=null;
+  reactCancel();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-open]").forEach(function(b){
+  b.addEventListener("click",function(){openGame(b.getAttribute("data-open"));});
+});
+document.querySelectorAll("[data-back]").forEach(function(b){
+  b.addEventListener("click",backToMenu);
+});
+
+/* ================= 2048 ================= */
+var b2048=[],score2048=0,won2048=false,over2048=false;
+var best2048=parseInt(localStorage.getItem("popowcx_2048_best")||"0",10)||0;
+
+function mergeLine(line){
+  var vals=line.filter(function(v){return v!==0;});
+  var out=[],gained=0;
+  for(var i=0;i<vals.length;i++){
+    if(i+1<vals.length&&vals[i]===vals[i+1]){
+      out.push(vals[i]*2);gained+=vals[i]*2;i++;
+    }else out.push(vals[i]);
+  }
+  while(out.length<4) out.push(0);
+  return {line:out,gained:gained};
+}
+function linesFor(dir){
+  var lines=[],r,c,line;
+  for(var i=0;i<4;i++){
+    line=[];
+    for(var j=0;j<4;j++){
+      if(dir==="left"){r=i;c=j;}
+      else if(dir==="right"){r=i;c=3-j;}
+      else if(dir==="up"){r=j;c=i;}
+      else{r=3-j;c=i;}
+      line.push(r*4+c);
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+function spawn2048(){
+  var empty=[];
+  for(var i=0;i<16;i++) if(b2048[i]===0) empty.push(i);
+  if(!empty.length) return;
+  var idx=empty[Math.floor(Math.random()*empty.length)];
+  b2048[idx]=Math.random()<0.9?2:4;
+}
+function render2048(){
+  var board=$("board2048");board.innerHTML="";
+  for(var i=0;i<16;i++){
+    var d=document.createElement("div");
+    var v=b2048[i];
+    d.className="tile"+(v?(v<=2048?" v"+v:" big"):"");
+    d.textContent=v||"";
+    board.appendChild(d);
+  }
+  $("score2048").textContent=score2048;
+  $("best2048").textContent=best2048;
+}
+function canMove2048(){
+  for(var i=0;i<16;i++){
+    if(b2048[i]===0) return true;
+    var r=Math.floor(i/4),c=i%4;
+    if(c<3&&b2048[i]===b2048[i+1]) return true;
+    if(r<3&&b2048[i]===b2048[i+4]) return true;
+  }
+  return false;
+}
+function move2048(dir){
+  if(over2048) return;
+  var lines=linesFor(dir),moved=false;
+  lines.forEach(function(idx){
+    var vals=idx.map(function(i){return b2048[i];});
+    var res=mergeLine(vals);
+    idx.forEach(function(pos,k){
+      if(b2048[pos]!==res.line[k]) moved=true;
+      b2048[pos]=res.line[k];
+    });
+    score2048+=res.gained;
+  });
+  if(!moved) return;
+  spawn2048();
+  if(score2048>best2048){
+    best2048=score2048;
+    localStorage.setItem("popowcx_2048_best",String(best2048));
+  }
+  var msg=$("msg2048");
+  if(!won2048&&b2048.indexOf(2048)>=0){
+    won2048=true;msg.className="msg win";
+    msg.textContent="🎉 凑出 2048 了！可以继续冲更高分";
+  }
+  if(!canMove2048()){
+    over2048=true;msg.className="msg lose";
+    msg.textContent="没路了，游戏结束。得分 "+score2048+"，点重新开始再来";
+  }
+  render2048();
+}
+function restart2048(){
+  b2048=new Array(16).fill(0);score2048=0;won2048=false;over2048=false;
+  $("msg2048").className="msg";$("msg2048").textContent="";
+  spawn2048();spawn2048();render2048();
+}
+$("restart2048").addEventListener("click",restart2048);
+document.querySelectorAll(".pad button[data-dir]").forEach(function(b){
+  b.addEventListener("click",function(){move2048(b.getAttribute("data-dir"));});
+});
+document.addEventListener("keydown",function(e){
+  if(currentGame!=="g2048") return;
+  var map={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"};
+  if(map[e.key]){e.preventDefault();move2048(map[e.key]);}
+});
+(function(){
+  var sx=0,sy=0,board=$("board2048");
+  board.addEventListener("touchstart",function(e){
+    sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY;
+  },{passive:true});
+  board.addEventListener("touchmove",function(e){e.preventDefault();},{passive:false});
+  board.addEventListener("touchend",function(e){
+    var dx=e.changedTouches[0].clientX-sx;
+    var dy=e.changedTouches[0].clientY-sy;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<24) return;
+    if(Math.abs(dx)>Math.abs(dy)) move2048(dx>0?"right":"left");
+    else move2048(dy>0?"down":"up");
+  },{passive:true});
+})();
+restart2048();
+
+/* ================= 扫雷 ================= */
+var MINE_N=9,MINE_COUNT=10;
+var mineGrid=[],mineStarted=false,mineOver=false,flagMode=false;
+var mineTimer=null,mineSeconds=0,mineRevealed=0,mineFlags=0;
+
+function mineNeighbors(i){
+  var r=Math.floor(i/MINE_N),c=i%MINE_N,out=[];
+  for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){
+    if(!dr&&!dc) continue;
+    var nr=r+dr,nc=c+dc;
+    if(nr>=0&&nr<MINE_N&&nc>=0&&nc<MINE_N) out.push(nr*MINE_N+nc);
+  }
+  return out;
+}
+function plantMines(first){
+  var safe={};safe[first]=true;
+  mineNeighbors(first).forEach(function(i){safe[i]=true;});
+  var placed=0;
+  while(placed<MINE_COUNT){
+    var i=Math.floor(Math.random()*MINE_N*MINE_N);
+    if(safe[i]||mineGrid[i].mine) continue;
+    mineGrid[i].mine=true;placed++;
+  }
+  for(var k=0;k<MINE_N*MINE_N;k++){
+    mineGrid[k].num=mineNeighbors(k).filter(function(j){return mineGrid[j].mine;}).length;
+  }
+}
+function renderMine(){
+  var board=$("mineBoard");board.innerHTML="";
+  mineGrid.forEach(function(cell,i){
+    var b=document.createElement("button");
+    b.className="cell";b.setAttribute("aria-label","格子"+(i+1));
+    if(cell.open){
+      b.classList.add("open");
+      if(cell.mine){b.classList.add("mine");b.textContent="💣";}
+      else if(cell.num>0){b.textContent=cell.num;b.classList.add("n"+cell.num);}
+    }else if(cell.flag){
+      b.textContent="🚩";
+    }
+    b.addEventListener("click",function(){mineClick(i);});
+    b.addEventListener("contextmenu",function(e){e.preventDefault();mineFlag(i);});
+    board.appendChild(b);
+  });
+  $("mineLeft").textContent=MINE_COUNT-mineFlags;
+  $("mineTime").textContent=mineSeconds;
+}
+function mineStartTimer(){
+  mineStopTimer();
+  mineTimer=setInterval(function(){
+    mineSeconds++;$("mineTime").textContent=mineSeconds;
+  },1000);
+}
+function mineStopTimer(){if(mineTimer){clearInterval(mineTimer);mineTimer=null;}}
+function mineFlag(i){
+  if(mineOver||mineGrid[i].open) return;
+  mineGrid[i].flag=!mineGrid[i].flag;
+  mineFlags+=mineGrid[i].flag?1:-1;
+  renderMine();
+}
+function mineReveal(i){
+  var stack=[i];
+  while(stack.length){
+    var cur=stack.pop(),cell=mineGrid[cur];
+    if(cell.open||cell.flag) continue;
+    cell.open=true;mineRevealed++;
+    if(cell.num===0&&!cell.mine){
+      mineNeighbors(cur).forEach(function(j){
+        if(!mineGrid[j].open) stack.push(j);
+      });
+    }
+  }
+}
+function mineClick(i){
+  if(mineOver) return;
+  if(flagMode){mineFlag(i);return;}
+  var cell=mineGrid[i];
+  if(cell.open||cell.flag) return;
+  if(!mineStarted){
+    mineStarted=true;plantMines(i);mineStartTimer();
+  }
+  if(cell.mine){
+    mineOver=true;mineStopTimer();
+    mineGrid.forEach(function(c){if(c.mine)c.open=true;});
+    cell.open=true;
+    var m=$("msgMine");m.className="msg lose";
+    m.textContent="💥 踩雷了！坚持了 "+mineSeconds+" 秒，点重新开始再来";
+    renderMine();return;
+  }
+  mineReveal(i);
+  if(mineRevealed===MINE_N*MINE_N-MINE_COUNT){
+    mineOver=true;mineStopTimer();
+    mineGrid.forEach(function(c){if(c.mine&&!c.flag){c.flag=true;mineFlags++;}});
+    var w=$("msgMine");w.className="msg win";
+    w.textContent="🎉 全部排完！用时 "+mineSeconds+" 秒，厉害";
+  }
+  renderMine();
+}
+function restartMine(){
+  mineGrid=[];
+  for(var i=0;i<MINE_N*MINE_N;i++) mineGrid.push({mine:false,num:0,open:false,flag:false});
+  mineStarted=false;mineOver=false;mineSeconds=0;mineRevealed=0;mineFlags=0;
+  mineStopTimer();
+  $("msgMine").className="msg";$("msgMine").textContent="";
+  renderMine();
+}
+$("restartMine").addEventListener("click",restartMine);
+$("flagModeBtn").addEventListener("click",function(){
+  flagMode=!flagMode;
+  this.textContent="🚩 插旗模式："+(flagMode?"开（点格子插旗）":"关");
+  this.classList.toggle("on",flagMode);
+});
+restartMine();
+
+/* ================= 五子棋 ================= */
+var GO_N=13;
+var goBoard=[],goHistory=[],goOver=false,goThinking=false,goLast=-1,goGen=0;
+
+function goIdx(r,c){return r*GO_N+c;}
+function checkWin(board,r,c,color){
+  var dirs=[[0,1],[1,0],[1,1],[1,-1]];
+  for(var d=0;d<4;d++){
+    var count=1;
+    for(var s=-1;s<=1;s+=2){
+      var nr=r,nc=c;
+      while(true){
+        nr+=dirs[d][0]*s;nc+=dirs[d][1]*s;
+        if(nr<0||nr>=GO_N||nc<0||nc>=GO_N) break;
+        if(board[goIdx(nr,nc)]!==color) break;
+        count++;
+      }
+    }
+    if(count>=5) return true;
+  }
+  return false;
+}
+function goDirScore(count,openEnds){
+  if(count>=5) return 1000000;
+  if(count===4) return openEnds===2?100000:(openEnds===1?10000:0);
+  if(count===3) return openEnds===2?5000:(openEnds===1?500:0);
+  if(count===2) return openEnds===2?200:(openEnds===1?20:0);
+  return openEnds===2?5:(openEnds===1?1:0);
+}
+function goPointScore(board,r,c,color){
+  var dirs=[[0,1],[1,0],[1,1],[1,-1]],total=0;
+  for(var d=0;d<4;d++){
+    var count=1,openEnds=0;
+    for(var s=-1;s<=1;s+=2){
+      var nr=r,nc=c;
+      while(true){
+        nr+=dirs[d][0]*s;nc+=dirs[d][1]*s;
+        if(nr<0||nr>=GO_N||nc<0||nc>=GO_N) break;
+        var v=board[goIdx(nr,nc)];
+        if(v===color){count++;continue;}
+        if(v===0) openEnds++;
+        break;
+      }
+    }
+    total+=goDirScore(count,openEnds);
+  }
+  return total;
+}
+function goAiMove(){
+  if(goOver) return;
+  var candidates={},hasStone=false;
+  for(var i=0;i<GO_N*GO_N;i++){
+    if(goBoard[i]===0) continue;
+    hasStone=true;
+    var r=Math.floor(i/GO_N),c=i%GO_N;
+    for(var dr=-2;dr<=2;dr++)for(var dc=-2;dc<=2;dc++){
+      var nr=r+dr,nc=c+dc;
+      if(nr<0||nr>=GO_N||nc<0||nc>=GO_N) continue;
+      if(goBoard[goIdx(nr,nc)]===0) candidates[goIdx(nr,nc)]=true;
+    }
+  }
+  var best=-1,bestScore=-1;
+  if(!hasStone){best=goIdx(6,6);}
+  else{
+    Object.keys(candidates).forEach(function(k){
+      var idx=parseInt(k,10),r=Math.floor(idx/GO_N),c=idx%GO_N;
+      var attack=goPointScore(goBoard,r,c,2);
+      var defense=goPointScore(goBoard,r,c,1);
+      var score=attack*1.1+defense+Math.random()*4;
+      if(score>bestScore){bestScore=score;best=idx;}
+    });
+  }
+  if(best<0){
+    goOver=true;
+    var m=$("msgGomoku");m.className="msg";m.textContent="棋盘下满了，平局！";
+    renderGomoku();return;
+  }
+  goPlace(best,2);
+}
+function goPlace(idx,color){
+  goBoard[idx]=color;
+  goHistory.push(idx);
+  goLast=idx;
+  var r=Math.floor(idx/GO_N),c=idx%GO_N;
+  if(checkWin(goBoard,r,c,color)){
+    goOver=true;
+    var m=$("msgGomoku");
+    if(color===1){m.className="msg win";m.textContent="🎉 你赢了！五子连珠，电脑服了";}
+    else{m.className="msg lose";m.textContent="电脑连成五子了，这局它赢。悔棋或重新开始再战";}
+  }else if(goHistory.length>=GO_N*GO_N){
+    goOver=true;
+    var d=$("msgGomoku");d.className="msg";d.textContent="棋盘下满了，平局！";
+  }
+  renderGomoku();
+}
+function renderGomoku(){
+  var board=$("gomokuBoard");board.innerHTML="";
+  for(var i=0;i<GO_N*GO_N;i++){
+    var b=document.createElement("button");
+    b.className="gcell"+(i===goLast?" last":"");
+    b.setAttribute("aria-label","落子点"+(i+1));
+    if(goBoard[i]!==0){
+      var s=document.createElement("span");
+      s.className="stone "+(goBoard[i]===1?"black":"white");
+      b.appendChild(s);
+    }
+    (function(idx){
+      b.addEventListener("click",function(){goPlayerMove(idx);});
+    })(i);
+    board.appendChild(b);
+  }
+  $("gomokuSteps").textContent=goHistory.length;
+}
+function goPlayerMove(idx){
+  if(goOver||goThinking||goBoard[idx]!==0) return;
+  goPlace(idx,1);
+  if(goOver) return;
+  goThinking=true;
+  var gen=goGen;
+  var m=$("msgGomoku");m.className="msg";m.textContent="电脑思考中…";
+  setTimeout(function(){
+    if(gen!==goGen) return;
+    goThinking=false;
+    if(!goOver) m.textContent="";
+    goAiMove();
+  },280);
+}
+function restartGomoku(){
+  goGen++;
+  goBoard=new Array(GO_N*GO_N).fill(0);
+  goHistory=[];goOver=false;goThinking=false;goLast=-1;
+  $("msgGomoku").className="msg";$("msgGomoku").textContent="你先下，点棋盘落子";
+  renderGomoku();
+}
+$("restartGomoku").addEventListener("click",restartGomoku);
+$("undoGomoku").addEventListener("click",function(){
+  if(goThinking||goHistory.length===0) return;
+  var n=Math.min(2,goHistory.length);
+  for(var i=0;i<n;i++) goBoard[goHistory.pop()]=0;
+  goOver=false;
+  goLast=goHistory.length?goHistory[goHistory.length-1]:-1;
+  $("msgGomoku").className="msg";$("msgGomoku").textContent="已悔棋，轮到你下";
+  renderGomoku();
+});
+restartGomoku();
+
+/* ================= 猜数字 1A2B ================= */
+var guessSecret="",guessTries=0,guessDone=false;
+function judgeAB(secret,guess){
+  var a=0,b=0;
+  for(var i=0;i<4;i++){
+    if(guess[i]===secret[i]) a++;
+    else if(secret.indexOf(guess[i])>=0) b++;
+  }
+  return {a:a,b:b};
+}
+function newSecret(){
+  var digits=["0","1","2","3","4","5","6","7","8","9"],out="";
+  while(out.length<4){
+    var i=Math.floor(Math.random()*digits.length);
+    out+=digits.splice(i,1)[0];
+  }
+  return out;
+}
+function restartGuess(){
+  guessSecret=newSecret();guessTries=0;guessDone=false;
+  $("guessCount").textContent="0";
+  $("guessHistory").innerHTML="";
+  $("guessInput").value="";
+  $("msgGuess").className="msg";$("msgGuess").textContent="";
+}
+function doGuess(){
+  if(guessDone) return;
+  var v=$("guessInput").value.trim();
+  var msg=$("msgGuess");
+  if(!/^\d{4}$/.test(v)){
+    msg.className="msg lose";msg.textContent="要输入正好 4 位数字哦";return;
+  }
+  if(new Set(v.split("")).size!==4){
+    msg.className="msg lose";msg.textContent="4 位数字不能重复，换一个试试";return;
+  }
+  guessTries++;
+  $("guessCount").textContent=guessTries;
+  var res=judgeAB(guessSecret,v);
+  var li=document.createElement("li");
+  li.innerHTML='<span class="idx">第 '+guessTries+' 次</span><span class="g">'+v+'</span><span class="r">'+res.a+"A"+res.b+"B</span>";
+  var hist=$("guessHistory");
+  hist.insertBefore(li,hist.firstChild);
+  $("guessInput").value="";
+  if(res.a===4){
+    guessDone=true;msg.className="msg win";
+    msg.textContent="🎉 猜中了！答案就是 "+guessSecret+"，一共猜了 "+guessTries+" 次";
+  }else{
+    msg.className="msg";
+    msg.textContent=res.a+"A"+res.b+"B，继续推理";
+  }
+}
+$("guessBtn").addEventListener("click",doGuess);
+$("guessInput").addEventListener("keydown",function(e){
+  if(e.key==="Enter") doGuess();
+});
+$("guessInput").addEventListener("input",function(){
+  this.value=this.value.replace(/\D/g,"").slice(0,4);
+});
+$("giveupGuess").addEventListener("click",function(){
+  if(guessDone) return;
+  guessDone=true;
+  var msg=$("msgGuess");msg.className="msg lose";
+  msg.textContent="答案是 "+guessSecret+"。点重新开始再来一局";
+});
+$("restartGuess").addEventListener("click",restartGuess);
+restartGuess();
+
+/* ================= 反应速度 ================= */
+var reactState="idle",reactTimer=null,reactStartAt=0;
+var reactBest=parseInt(localStorage.getItem("popowcx_react_best")||"0",10)||0;
+function reactShowBest(){
+  $("reactBest").textContent=reactBest?reactBest+" 毫秒":"—";
+}
+function reactCancel(){
+  if(reactTimer){clearTimeout(reactTimer);reactTimer=null;}
+  if(reactState==="waiting"||reactState==="ready"){
+    reactState="idle";
+    var area=$("reactArea");
+    area.className="";
+    $("reactBig").textContent="点这里开始";
+    $("reactSmall").innerHTML="点完等它变绿，变绿瞬间立刻再点<br>提前点算犯规";
+  }
+}
+function reactRating(ms){
+  if(ms<180) return "⚡ 快得离谱，职业选手级";
+  if(ms<220) return "🔥 非常快，手速在线";
+  if(ms<270) return "👍 不错，高于平均";
+  if(ms<340) return "🙂 正常水平，再来一次试试";
+  return "🐢 慢了点，是不是走神了";
+}
+$("reactArea").addEventListener("click",function(){
+  var area=$("reactArea"),big=$("reactBig"),small=$("reactSmall");
+  if(reactState==="idle"||reactState==="done"||reactState==="foul"){
+    reactState="waiting";
+    area.className="waiting";
+    big.textContent="等变绿…";
+    small.textContent="忍住，还没绿呢，提前点算犯规";
+    reactTimer=setTimeout(function(){
+      reactState="ready";
+      area.className="ready";
+      big.textContent="点！！！";
+      small.textContent="";
+      reactStartAt=performance.now();
+    },1200+Math.random()*2300);
+  }else if(reactState==="waiting"){
+    clearTimeout(reactTimer);reactTimer=null;
+    reactState="foul";
+    area.className="";
+    big.textContent="🚫 犯规！点太早了";
+    small.textContent="还没变绿就点了。点这里重新来";
+  }else if(reactState==="ready"){
+    var ms=Math.round(performance.now()-reactStartAt);
+    reactState="done";
+    area.className="";
+    $("reactLast").textContent=ms+" 毫秒";
+    var isBest=false;
+    if(!reactBest||ms<reactBest){
+      reactBest=ms;isBest=true;
+      localStorage.setItem("popowcx_react_best",String(ms));
+      reactShowBest();
+    }
+    big.textContent=ms+" 毫秒";
+    small.innerHTML=reactRating(ms)+(isBest?"<br>🏆 新的最佳成绩！":"")+"<br>点这里再来一次";
+  }
+});
+reactShowBest();
+
+/* ================= 记忆翻牌 ================= */
+var MEM_ICONS=["🍎","🚗","🐶","⚽","🎸","🚀","🍦","🐼"];
+var memCards=[],memFlipped=[],memLock=false,memSteps=0,memPairs=0;
+var memTimer=null,memSeconds=0,memStarted=false,memGen=0;
+
+function memShuffle(arr){
+  for(var i=arr.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var t=arr[i];arr[i]=arr[j];arr[j]=t;
+  }
+  return arr;
+}
+function memStopTimer(){if(memTimer){clearInterval(memTimer);memTimer=null;}}
+function renderMem(){
+  var board=$("memBoard");board.innerHTML="";
+  memCards.forEach(function(card,i){
+    var b=document.createElement("button");
+    b.className="mcard"+(card.done?" done":(card.up?" flip":""));
+    b.textContent=(card.up||card.done)?card.icon:"?";
+    if(!card.up&&!card.done) b.style.color="rgba(255,255,255,.55)";
+    b.setAttribute("aria-label","卡片"+(i+1));
+    b.addEventListener("click",function(){memFlip(i);});
+    board.appendChild(b);
+  });
+  $("memSteps").textContent=memSteps;
+  $("memPairs").textContent=memPairs+" / 8";
+  $("memTime").textContent=memSeconds;
+}
+function memFlip(i){
+  var card=memCards[i];
+  if(memLock||card.up||card.done) return;
+  if(!memStarted){
+    memStarted=true;
+    memStopTimer();
+    memTimer=setInterval(function(){
+      memSeconds++;$("memTime").textContent=memSeconds;
+    },1000);
+  }
+  card.up=true;
+  memFlipped.push(i);
+  renderMem();
+  if(memFlipped.length<2) return;
+  memSteps++;
+  var a=memCards[memFlipped[0]],b=memCards[memFlipped[1]];
+  if(a.icon===b.icon){
+    a.done=true;b.done=true;memPairs++;memFlipped=[];
+    if(memPairs===8){
+      memStopTimer();
+      var m=$("msgMem");m.className="msg win";
+      m.textContent="🎉 全部配对！用了 "+memSteps+" 步、"+memSeconds+" 秒";
+    }
+    renderMem();
+  }else{
+    memLock=true;
+    var gen=memGen;
+    setTimeout(function(){
+      if(gen!==memGen) return;
+      a.up=false;b.up=false;memFlipped=[];memLock=false;
+      renderMem();
+    },750);
+    renderMem();
+  }
+}
+function restartMem(){
+  memGen++;
+  var icons=memShuffle(MEM_ICONS.concat(MEM_ICONS));
+  memCards=icons.map(function(icon){return {icon:icon,up:false,done:false};});
+  memFlipped=[];memLock=false;memSteps=0;memPairs=0;
+  memSeconds=0;memStarted=false;memStopTimer();
+  $("msgMem").className="msg";$("msgMem").textContent="";
+  renderMem();
+}
+$("restartMem").addEventListener("click",restartMem);
+restartMem();
+</script>
+</body>
+</html>
